@@ -24,8 +24,9 @@ class CostController extends Controller
             ->sum('amount');
 
         $categories = \App\Models\Category::where('type', 'cost')->orderBy('name', 'asc')->get();
+        $supplies = \App\Models\Supply::orderBy('name', 'asc')->get();
 
-        return view('costs.index', compact('costs', 'totalPengeluaran', 'categories'));
+        return view('costs.index', compact('costs', 'totalPengeluaran', 'categories', 'supplies'));
     }
 
     public function store(Request $request)
@@ -34,12 +35,26 @@ class CostController extends Controller
             'category'    => 'required|string',
             'cost_date'   => 'required|date',
             'description' => 'required|string|max:255',
-            'amount'      => 'required|integer|min:1',
+            'amount'      => 'nullable|numeric|min:0',
+            'supply_id'   => 'nullable|exists:supplies,id',
+            'quantity'    => 'nullable|integer|min:1',
+            'unit_price'  => 'nullable|numeric|min:0',
         ]);
+
+        if (!empty($validated['quantity']) && !empty($validated['unit_price'])) {
+            $validated['amount'] = $validated['quantity'] * $validated['unit_price'];
+        }
 
         $cost = Cost::create($validated);
 
-        logHistory('Cost', 'tambah', "Tambah pengeluaran: {$cost->description} (Rp " . number_format($cost->amount, 0, ',', '.') . ")", null, $cost->toArray());
+        if ($validated['category'] === 'Bahan Baku' && !empty($validated['supply_id']) && !empty($validated['quantity'])) {
+            $supply = \App\Models\Supply::find($validated['supply_id']);
+            if ($supply) {
+                $supply->increment('current_stock', $validated['quantity']);
+            }
+        }
+
+        logHistory('Cost', 'tambah', "Tambah pengeluaran: {$cost->description} (Rp " . number_format($cost->amount ?? 0, 0, ',', '.') . ")", null, $cost->toArray());
 
         return redirect()->route('costs.index')->with('success', 'Pengeluaran berhasil ditambahkan.');
     }
@@ -52,8 +67,15 @@ class CostController extends Controller
             'category'    => 'required|string',
             'cost_date'   => 'required|date',
             'description' => 'required|string|max:255',
-            'amount'      => 'required|integer|min:1',
+            'amount'      => 'nullable|numeric|min:0',
+            'supply_id'   => 'nullable|exists:supplies,id',
+            'quantity'    => 'nullable|integer|min:1',
+            'unit_price'  => 'nullable|numeric|min:0',
         ]);
+
+        if (!empty($validated['quantity']) && !empty($validated['unit_price'])) {
+            $validated['amount'] = $validated['quantity'] * $validated['unit_price'];
+        }
 
         $cost->update($validated);
 

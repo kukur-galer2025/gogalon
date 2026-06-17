@@ -47,6 +47,15 @@ class SaleController extends Controller
             ['phone' => $validated['customer_phone'] ?? '']
         );
 
+        // Otomatis kurangi stok Tutup dan Tisu
+        $supplies = \App\Models\Supply::where('name', 'like', '%tutup%')
+            ->orWhere('name', 'like', '%tisu%')
+            ->orWhere('name', 'like', '%tissue%')
+            ->get();
+        foreach($supplies as $supply) {
+            $supply->decrement('current_stock', $validated['quantity']);
+        }
+
         logHistory('Sales', 'tambah', "Tambah transaksi: {$sale->customer_name} ({$sale->quantity} galon)", null, $sale->toArray());
 
         return redirect()->route('sales.index')->with('success', 'Transaksi berhasil ditambahkan.');
@@ -74,6 +83,22 @@ class SaleController extends Controller
             ['name' => $validated['customer_name']],
             ['phone' => $validated['customer_phone'] ?? '']
         );
+
+        // Sesuaikan stok jika ada perubahan quantity
+        $diff = $validated['quantity'] - $before['quantity'];
+        if ($diff != 0) {
+            $supplies = \App\Models\Supply::where('name', 'like', '%tutup%')
+                ->orWhere('name', 'like', '%tisu%')
+                ->orWhere('name', 'like', '%tissue%')
+                ->get();
+            foreach($supplies as $supply) {
+                if ($diff > 0) {
+                    $supply->decrement('current_stock', $diff);
+                } else {
+                    $supply->increment('current_stock', abs($diff));
+                }
+            }
+        }
 
         logHistory('Sales', 'edit', "Edit transaksi: {$sale->customer_name}", $before, $sale->fresh()->toArray());
 

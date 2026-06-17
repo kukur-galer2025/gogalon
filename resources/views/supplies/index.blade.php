@@ -198,6 +198,11 @@
                             <input type="number" name="min_stock" id="min_stock" min="0" required placeholder="0" class="form-input">
                         </div>
                     </div>
+                    <div>
+                        <label class="form-label">Jumlah Pembelian Stok Baru</label>
+                        <input type="number" name="add_stock" id="add_stock" min="0" placeholder="0" class="form-input">
+                        <p class="text-xs text-slate-400 mt-1">Isi ini jika ingin menambah jumlah stok saat ini (opsional).</p>
+                    </div>
                     <div class="rounded-xl bg-blue-50/60 ring-1 ring-blue-100 p-3 text-xs text-blue-600">
                         <strong>Status otomatis:</strong> Aman jika ≥ 2× stok min · Menipis jika &lt; 2× stok min · Habis jika ≤ 0
                     </div>
@@ -235,6 +240,7 @@
         document.getElementById('category').value = supply.category;
         document.getElementById('current_stock').value = supply.current_stock;
         document.getElementById('min_stock').value = supply.min_stock;
+        document.getElementById('add_stock').value = '';
         document.body.style.overflow = 'hidden';
     }
 </script>

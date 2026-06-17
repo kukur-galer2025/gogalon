@@ -139,8 +139,31 @@
                         <label class="form-label">Deskripsi</label>
                         <input type="text" name="description" id="description" required placeholder="Keterangan pengeluaran" class="form-input">
                     </div>
+                    
+                    <div id="supply-fields" class="hidden space-y-4">
+                        <div>
+                            <label class="form-label">Pilih Barang (Supply)</label>
+                            <select name="supply_id" id="supply_id" class="form-select">
+                                <option value="">-- Pilih Barang --</option>
+                                @foreach($supplies as $supply)
+                                    <option value="{{ $supply->id }}">{{ $supply->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="form-label">Jumlah (Qty)</label>
+                                <input type="number" name="quantity" id="quantity" min="1" placeholder="0" class="form-input" oninput="calculateAmount()">
+                            </div>
+                            <div>
+                                <label class="form-label">Harga Satuan (Rp)</label>
+                                <input type="number" name="unit_price" id="unit_price" min="0" placeholder="0" class="form-input" oninput="calculateAmount()">
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
-                        <label class="form-label">Jumlah (Rp)</label>
+                        <label class="form-label">Jumlah (Rp) Total</label>
                         <input type="number" name="amount" id="amount" min="1" required placeholder="0" class="form-input">
                     </div>
                 </div>
@@ -156,6 +179,30 @@
 
 @section('scripts')
 <script>
+    document.getElementById('category').addEventListener('change', function() {
+        toggleSupplyFields(this.value);
+    });
+
+    function toggleSupplyFields(category) {
+        if(category === 'Bahan Baku') {
+            document.getElementById('supply-fields').classList.remove('hidden');
+            document.getElementById('amount').setAttribute('readonly', true);
+            document.getElementById('amount').classList.add('bg-slate-100', 'cursor-not-allowed');
+        } else {
+            document.getElementById('supply-fields').classList.add('hidden');
+            document.getElementById('amount').removeAttribute('readonly');
+            document.getElementById('amount').classList.remove('bg-slate-100', 'cursor-not-allowed');
+        }
+    }
+
+    function calculateAmount() {
+        let qty = document.getElementById('quantity').value;
+        let price = document.getElementById('unit_price').value;
+        if(qty && price) {
+            document.getElementById('amount').value = qty * price;
+        }
+    }
+
     function openAddModal() {
         document.getElementById('costModal').classList.remove('hidden');
         document.getElementById('costForm').reset();
@@ -163,6 +210,7 @@
         document.getElementById('formMethod').value = "POST";
         document.getElementById('modalTitle').innerText = "Tambah Pengeluaran";
         document.getElementById('cost_date').value = "{{ date('Y-m-d') }}";
+        toggleSupplyFields(document.getElementById('category').value);
         document.body.style.overflow = 'hidden';
     }
     function closeModal() {
@@ -178,6 +226,10 @@
         document.getElementById('cost_date').value = cost.cost_date ? cost.cost_date.substring(0, 10) : '';
         document.getElementById('description').value = cost.description;
         document.getElementById('amount').value = cost.amount;
+        document.getElementById('supply_id').value = cost.supply_id || '';
+        document.getElementById('quantity').value = cost.quantity || '';
+        document.getElementById('unit_price').value = cost.unit_price || '';
+        toggleSupplyFields(cost.category);
         document.body.style.overflow = 'hidden';
     }
 </script>

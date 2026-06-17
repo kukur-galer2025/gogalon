@@ -7,4 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Cost extends Model
 {
     protected $guarded = [];
+
+    public function supply()
+    {
+        return $this->belongsTo(Supply::class);
+    }
 }

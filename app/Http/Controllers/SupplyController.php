@@ -43,7 +43,13 @@ class SupplyController extends Controller
             'category'      => 'required|string',
             'current_stock' => 'required|integer|min:0',
             'min_stock'     => 'required|integer|min:0',
+            'add_stock'     => 'nullable|integer|min:0',
         ]);
+
+        if (!empty($validated['add_stock'])) {
+            $validated['current_stock'] += $validated['add_stock'];
+        }
+        unset($validated['add_stock']);
 
         $supply = Supply::create($validated);
 
@@ -61,7 +67,13 @@ class SupplyController extends Controller
             'category'      => 'required|string',
             'current_stock' => 'required|integer|min:0',
             'min_stock'     => 'required|integer|min:0',
+            'add_stock'     => 'nullable|integer|min:0',
         ]);
+
+        if (!empty($validated['add_stock'])) {
+            $validated['current_stock'] += $validated['add_stock'];
+        }
+        unset($validated['add_stock']);
 
         $supply->update($validated);
 
